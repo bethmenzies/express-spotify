@@ -1,38 +1,29 @@
 import { addAllTracksToPlaylist } from "./playlistController"
 import asyncHandler from "express-async-handler"
-import { getArtistsAlbums } from './albumController'
+import { getArtistAndRelatedAlbums } from './albumController'
 import { artistTracksByAlbum } from './trackController'
 import { runForLatestTracks } from "../services/runService"
 import { create_playlist } from "../services/spotify/playlist"
 import { AlbumsTracksError, ArtistsAlbumsError, CreatePlaylistError, PlaylistTracksError } from "../errors"
+import { Artist, SpotifyAlbum, SpotifyTrack } from "../utils/typeUtils"
 
-export const run = asyncHandler(async (req, res, next) => {
+export const run = asyncHandler(async (req, res) => {
   const watchlist = req.query.watchlist
   let watchlistBool: boolean
-  watchlist === "true" ? watchlistBool = true : watchlistBool = false
-  let toRender = await runForLatestTracks(watchlistBool)
+  if (watchlist === "true") {
+    watchlistBool = true
+  } else {
+    watchlistBool = false
+  }
+  const toRender = await runForLatestTracks(watchlistBool)
   res.render("run", toRender)
   return
-});
+})
 
-export const runForArtist = async (artist: any) => {
-  if (artist === null) {
-    return {
-      title: "Error!",
-      artistName: "N/A",
-      error: "No artist found",
-      errorStatus: null,
-      errorMessage: null,
-    }
-  }
-  let artists = [{ name: artist.name, spotify_id: artist.spotify_id }]
-  for (const relatedArtist of artist.related_artists) {
-    artists.push({ name: relatedArtist.name, spotify_id: relatedArtist.spotify_id })
-  }
-
-  let artistsAlbums: any[] = []
+export const runForArtist = async (artist: Artist) => {
+  let artistsAlbums: SpotifyAlbum[] = []
   try {
-    artistsAlbums = await getArtistsAlbums(artists)
+    artistsAlbums = await getArtistAndRelatedAlbums(artist)
   } catch (error) {
     console.error(error)
     if (error instanceof ArtistsAlbumsError) {
@@ -53,14 +44,17 @@ export const runForArtist = async (artist: any) => {
     }
   }
 
-  let artistNames = [artist.name]
-  for (const relatedArtist of artist.related_artists) {
-    artistNames.push(relatedArtist.name)
+  const artistNames = [artist.name]
+
+  if (artist.related_artists) {
+    for (const relatedArtist of artist.related_artists) {
+      artistNames.push(relatedArtist.name)
+    }
   }
 
-  let artistsTracks: any[] = []
+  let artistsTracks: SpotifyTrack[] = []
   try {
-    artistsTracks = await artistTracksByAlbum(artistsAlbums, artistNames);
+    artistsTracks = await artistTracksByAlbum(artistsAlbums, artistNames)
   } catch (error) {
     console.error(error)
     if (error instanceof AlbumsTracksError) {
@@ -102,9 +96,9 @@ export const runForArtist = async (artist: any) => {
     }
   }
 
-  let playlistId = playlistResponse.id
+  const playlistId = playlistResponse.id
   try {
-    await addAllTracksToPlaylist(playlistId, artistsTracks);
+    await addAllTracksToPlaylist(playlistId, artistsTracks)
   } catch (error) {
     console.error(error)
     if (error instanceof PlaylistTracksError) {

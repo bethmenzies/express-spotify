@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node --env-file=.env ./bin/www",
-    "devstart": "nodemon -e ts,json,pug --env-file=.env ./bin/www",
+    "start": "node --import=tsx --env-file=.env ./bin/www.js",
+    "devstart": "nodemon -e ts,json,pug --exec \"node --import=tsx --env-file=.env\" ./bin/www.js",
     "serverstart": "DEBUG=express-spotify:* npm run devstart",
     "test": "jest",
     "test:remove": "jest -t removeTracksFromPlaylist"
@@ -20,19 +20,24 @@
     "mongodb": "^7.8.0",
     "mongoose": "^9.12.0",
     "morgan": "^1.12.1",
-    "pug": "^3.0.4"
+    "pug": "^3.0.4",
+    "tsx": "^4.23.15"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@tsconfig/node-lts": "^24.0.1",
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
     "@types/jest": "^30.0.0",
     "@types/morgan": "^1.9.10",
     "@types/node": "^26.6.6",
+    "eslint": "^10.15.0",
     "jest": "^30.5.2",
     "mongodb-memory-server": "^11.3.0",
     "nodemon": "^3.1.14",
     "ts-jest": "^29.4.15",
-    "ts-node": "^10.9.2"
+    "ts-node": "^10.9.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.72.2"
   }
 }

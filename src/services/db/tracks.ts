@@ -1,64 +1,77 @@
-import * as mongoose from 'mongoose';
-import Track from './models/track';
+import * as mongoose from 'mongoose'
+import Track from './models/track'
+import { TrackModel, SpotifyTrack } from '../../utils/typeUtils'
 
-export const findTracksLteDate = async (date: string, watchlist: boolean, fields: string): Promise<any[]> => {
-  return await Track.find({ 'album.release_date': { $lte: date }, watchlist: watchlist }, fields).exec();
+export const findTracksLteDate = async (date: string, watchlist: boolean, fields: string): Promise<TrackModel[]> => {
+  return await Track.find({ 'album.release_date': { $lte: date }, watchlist: watchlist }, fields).exec()
 }
 
-export const deleteTracksLteDate = async (date: string, watchlist: boolean): Promise<any> => {
-  return await Track.deleteMany({ 'album.release_date': { $lte: date }, watchlist: watchlist }).exec();
+export const deleteTracksLteDate = async (date: string, watchlist: boolean) => {
+  return await Track.deleteMany({ 'album.release_date': { $lte: date }, watchlist: watchlist }).exec()
 }
 
-export const findTrackByUri = async (uri: string, albumArtist: string, watchlist: boolean): Promise<any[]> => {
-  return await Track.find({ uri: uri, 'album.artist.name': albumArtist, watchlist: watchlist }).exec();
+export const findTrackByUri = async (uri: string, albumArtist: string, watchlist: boolean): Promise<TrackModel[]> => {
+  return await Track.find({ uri: uri, 'album.artist.name': albumArtist, watchlist: watchlist }).exec()
 }
 
-export const updateTrackPlaylistPosition = async (id: mongoose.Types.ObjectId, playlistPosition: number): Promise<any> => {
-  return await Track.findByIdAndUpdate(id, { playlist_position: playlistPosition }, { new: true }).exec();
+export const updateTrackPlaylistPosition = async (id: mongoose.Types.ObjectId, playlistPosition: number): Promise<TrackModel | null> => {
+  return await Track.findByIdAndUpdate(id, { playlist_position: playlistPosition }, { new: true }).exec()
 }
 
-export const findAllTracksToInclude = async (watchlist: boolean, fields: string): Promise<any[]> => {
-  return await Track.find({ watchlist: watchlist, to_include: true }, fields).sort({ playlist_position: 1 }).exec();
+export const findAllTracksToInclude = async (watchlist: boolean, fields: string): Promise<TrackModel[]> => {
+  return await Track.find({ watchlist: watchlist, to_include: true }, fields).sort({ playlist_position: 1 }).exec()
 }
 
-export const saveNewTrack = async (track: any, watchlist: boolean): Promise<any> => {
+export const saveNewTrack = async (track: SpotifyTrack, watchlist: boolean): Promise<TrackModel> => {
   const newTrack = new Track({
     name: track.name.substring(0, 100),
     spotify_id: track.id,
     uri: track.uri,
-    url: track.external_urls.spotify,
+    url: track.external_urls!.spotify,
     album: {
-      name: track.album.name.substring(0, 100),
-      spotify_id: track.album.id,
-      release_date: track.album.release_date,
+      name: track.album!.name.substring(0, 100),
+      spotify_id: track.album!.id,
+      release_date: track.album!.release_date,
       artist: {
-        name: track.album.artist.name,
-        spotify_id: track.album.artist.spotify_id,
+        name: track.album!.artist!.name,
+        spotify_id: track.album!.artist!.spotify_id,
         related_artist: {
-          name: track.album.relatedArtist.name,
-          spotify_id: track.album.relatedArtist.spotify_id
+          name: track.album!.relatedArtist!.name,
+          spotify_id: track.album!.relatedArtist!.spotify_id
         },
-        watchlist: track.album.artist.watchlist
+        watchlist: track.album!.artist!.watchlist
       }
     },
     track_number: track.track_number,
     to_include: true,
     watchlist: watchlist
-  });
+  })
   await newTrack.save()
   return newTrack
 }
 
-export const getNumberOfTracksInDB = async (watchlist: boolean): Promise<any> => {
-  return await Track.countDocuments({ watchlist: watchlist }).exec();
+export const getNumberOfTracksInDB = async (watchlist: boolean): Promise<number> => {
+  return await Track.countDocuments({ watchlist: watchlist }).exec()
 }
 
-export const getNumberOfTracksToInclude = async (watchlist: boolean): Promise<any> => {
+export const getNumberOfTracksToInclude = async (watchlist: boolean): Promise<number> => {
   return await Track.countDocuments({ to_include: true, watchlist: watchlist }).exec()
 }
 
-export const getAllTracks = async (watchlist: boolean): Promise<any> => {
+export const getAllTracks = async (watchlist: boolean): Promise<TrackModel[]> => {
   return await Track.find({ to_include: true, watchlist: watchlist }, "name url album.artist.name album.name playlist_position")
     .sort({ 'playlist_position': 1 })
-    .exec();
+    .exec()
+}
+
+export const findTrackById = async (id: string): Promise<TrackModel | null> => {
+  return await Track.findById(id).exec()
+}
+
+export const getAllTracksForArtist = async (artistName: string): Promise<TrackModel[]> => {
+  return await Track.find({ 'album.artist.name': artistName }).exec()
+}
+
+export const getAllTracksToIncludeForArtist = async (artistName: string): Promise<TrackModel[]> => {
+  return await Track.find({ 'album.artist.name': artistName, to_include: true }).exec()
 }

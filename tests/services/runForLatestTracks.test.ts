@@ -9,8 +9,9 @@ import { MongoMemoryServer } from 'mongodb-memory-server'
 import * as mongoose from 'mongoose'
 import * as returnValues from '../resources/returnValues'
 import * as spotifyPlaylist from '../../src/services/spotify/playlist'
+import os from 'os'
 
-let mongoServer: MongoMemoryServer;
+let mongoServer: MongoMemoryServer
 
 jest.mock('../../src/services/trackService', () => {
   const actualTrackService = jest.requireActual('../../src/services/trackService')
@@ -43,13 +44,13 @@ const mockAddTracksToArtistPlaylists = playlistController.addTracksToArtistPlayl
 
 describe('runForLatestTracks', () => {
   beforeAll(async () => {
-    mongoServer = await MongoMemoryServer.create();
-    const uri = mongoServer.getUri();
-    await mongoose.connect(uri, { runtimeAdapters: { os: require('os') } });
+    mongoServer = await MongoMemoryServer.create()
+    const uri = mongoServer.getUri()
+    await mongoose.connect(uri, { runtimeAdapters: { os: os } })
 
     await Artist.insertMany([returnValues.armsLength, returnValues.fallOutBoy, returnValues.paramore])
     await Track.insertMany([returnValues.theWeightDB, returnValues.startTodayToIncludeDB, returnValues.startTodayNotIncludeDB, returnValues.particlePhysicsDB, returnValues.mirtazapineDB])
-  });
+  })
   beforeEach(async () => {
     mockRemoveTracksFromDB.mockClear()
     mockRemoveTracksFromPlaylist.mockClear()
@@ -60,8 +61,8 @@ describe('runForLatestTracks', () => {
     mockAddTracksToArtistPlaylists.mockClear()
   })
   afterAll(async () => {
-    await mongoose.disconnect();
-    await mongoServer.stop();
+    await mongoose.disconnect()
+    await mongoServer.stop()
   })
   it('should update tracks in db', async () => {
     mockRemoveTracksFromDB.mockReturnValue([])

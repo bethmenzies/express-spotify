@@ -1,7 +1,8 @@
-import { set_up_tracks_for_removal, remove_items } from "./spotify/playlist";
-import { getOldDate } from "../utils/dateUtils";
-import { findTracksLteDate, deleteTracksLteDate, findTrackByUri, updateTrackPlaylistPosition, saveNewTrack } from "./db/tracks";
-import { PlaylistTracksError, RequestParamError } from "../errors";
+import { set_up_tracks_for_removal, remove_items } from "./spotify/playlist"
+import { getOldDate } from "../utils/dateUtils"
+import { findTracksLteDate, deleteTracksLteDate, findTrackByUri, updateTrackPlaylistPosition, saveNewTrack } from "./db/tracks"
+import { PlaylistTracksError } from "../errors"
+import { SpotifyTrack, TrackModel } from "../utils/typeUtils"
 
 export const removeTracksFromDB = async (watchlist: boolean) => {
   const date = getOldDate()
@@ -11,11 +12,11 @@ export const removeTracksFromDB = async (watchlist: boolean) => {
   return includedTracks
 }
 
-export const removeTracksFromPlaylist = async (tracks: any[], playlistId: string): Promise<any> => {
+export const removeTracksFromPlaylist = async (tracks: TrackModel[], playlistId: string) => {
   try {
-    const uris = set_up_tracks_for_removal(tracks);
+    const uris = set_up_tracks_for_removal(tracks)
     for (let i = 0; i < uris.length; i++) {
-      await remove_items(playlistId, uris[i]);
+      await remove_items(playlistId, uris[i])
     }
   } catch (error) {
     console.error(error)
@@ -23,11 +24,11 @@ export const removeTracksFromPlaylist = async (tracks: any[], playlistId: string
   }
 }
 
-export const updateTracksInDB = async (tracks: any[], watchlist: boolean) => {
+export const updateTracksInDB = async (tracks: SpotifyTrack[], watchlist: boolean) => {
   let playlistPosition = 0
-  let addedTracks: any[] = []
+  const addedTracks: TrackModel[] = []
   for (const track of tracks) {
-    const existingTracks = await findTrackByUri(track.uri, track.album.artist.name, watchlist)
+    const existingTracks = await findTrackByUri(track.uri, track.album!.artist!.name, watchlist)
 
     if (existingTracks.length > 0) {
       const existingTrack = existingTracks[0]
@@ -39,7 +40,7 @@ export const updateTracksInDB = async (tracks: any[], watchlist: boolean) => {
       const newTrack = await saveNewTrack(track, watchlist)
       const newTrackWithPlaylistPosition = await updateTrackPlaylistPosition(newTrack._id, playlistPosition)
       playlistPosition++
-      addedTracks.push(newTrackWithPlaylistPosition)
+      addedTracks.push(newTrackWithPlaylistPosition!)
     }
   }
   return addedTracks

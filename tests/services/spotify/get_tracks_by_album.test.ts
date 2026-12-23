@@ -1,5 +1,4 @@
-import { RequestParamError } from "../../../src/errors";
-import { get_tracks_by_album } from "../../../src/services/spotify/track";
+import { get_tracks_by_album } from "../../../src/services/spotify/track"
 import * as callSpotify from "../../../src/services/spotify/common"
 
 jest.mock('../../../src/services/spotify/common')
@@ -11,7 +10,7 @@ const options = {
   path: `/v1/albums/albumId/tracks?limit=1&offset=0`,
   method: 'GET',
   headers: {
-      Authorization: 'Bearer undefined'
+    Authorization: 'Bearer undefined'
   },
   json: true
 }
@@ -32,67 +31,38 @@ describe('get_tracks_by_album', () => {
     expect(mockCallSpotify).toHaveBeenCalledWith(options, undefined)
   })
   it('should error when no album id', async () => {
-    expect.assertions(3)
-    try {
-      await get_tracks_by_album('', 1, 0)
-    } catch (error) {
-      expect(mockCallSpotify).toHaveBeenCalledTimes(0)
-      expect(error).toBeInstanceOf(RequestParamError)
-      const message = error as RequestParamError
-      expect(message.message).toBe("Get Album Tracks call cannot be made due to 'albumId' with value: ")
-    }
+    await expect(get_tracks_by_album('', 1, 0)).rejects.toThrow(
+      "Get Album Tracks call cannot be made due to 'albumId' with value: "
+    )
+    expect(mockCallSpotify).not.toHaveBeenCalled()
   })
   it('should error when limit is negative', async () => {
-    expect.assertions(3)
-    try {
-      await get_tracks_by_album('albumId', -1, 0)
-    } catch (error) {
-      expect(mockCallSpotify).toHaveBeenCalledTimes(0)
-      expect(error).toBeInstanceOf(RequestParamError)
-      const message = error as RequestParamError
-      expect(message.message).toBe("Get Album Tracks call cannot be made due to 'limit' with value: -1")
-    }
+    await expect(get_tracks_by_album('albumId', -1, 0)).rejects.toThrow(
+      "Get Album Tracks call cannot be made due to 'limit' with value: -1"
+    )
+    expect(mockCallSpotify).not.toHaveBeenCalled()
   })
   it('should error when limit is zero', async () => {
-    expect.assertions(3)
-    try {
-      await get_tracks_by_album('albumId', 0, 0)
-    } catch (error) {
-      expect(mockCallSpotify).toHaveBeenCalledTimes(0)
-      expect(error).toBeInstanceOf(RequestParamError)
-      const message = error as RequestParamError
-      expect(message.message).toBe("Get Album Tracks call cannot be made due to 'limit' with value: 0")
-    }
+    await expect(get_tracks_by_album('albumId', 0, 0)).rejects.toThrow(
+      "Get Album Tracks call cannot be made due to 'limit' with value: 0"
+    )
+    expect(mockCallSpotify).not.toHaveBeenCalled()
   })
   it('should error when limit is too big', async () => {
-    expect.assertions(3)
-    try {
-      await get_tracks_by_album('artistId', 123, 0)
-    } catch (error) {
-      expect(mockCallSpotify).toHaveBeenCalledTimes(0)
-      expect(error).toBeInstanceOf(RequestParamError)
-      const message = error as RequestParamError
-      expect(message.message).toBe("Get Album Tracks call cannot be made due to 'limit' with value: 123")
-    }
+    await expect(get_tracks_by_album('artistId', 123, 0)).rejects.toThrow(
+      "Get Album Tracks call cannot be made due to 'limit' with value: 123"
+    )
+    expect(mockCallSpotify).not.toHaveBeenCalled()
   })
   it('should error when offset is negative', async () => {
-    expect.assertions(3)
-    try {
-      await get_tracks_by_album('artistId', 1, -1)
-    } catch (error) {
-      expect(mockCallSpotify).toHaveBeenCalledTimes(0)
-      expect(error).toBeInstanceOf(RequestParamError)
-      const message = error as RequestParamError
-      expect(message.message).toBe("Get Album Tracks call cannot be made due to 'offset' with value: -1")
-    }
+    await expect(get_tracks_by_album('artistId', 1, -1)).rejects.toThrow(
+      "Get Album Tracks call cannot be made due to 'offset' with value: -1"
+    )
+    expect(mockCallSpotify).not.toHaveBeenCalled()
   })
   it('should error when call_spotify errors', async () => {
-    mockCallSpotify.mockRejectedValueOnce(new Error)
-    expect.assertions(1)
-    try {
-      await get_tracks_by_album('albumId', 1, 0)
-    } catch (error) {
-      expect(error).toBeInstanceOf(Error)
-    }
+    const error = new Error('Spotify request failed')
+    mockCallSpotify.mockRejectedValueOnce(error)
+    await expect(get_tracks_by_album('albumId', 1, 0)).rejects.toBe(error)
   })
 })

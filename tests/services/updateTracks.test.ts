@@ -2,8 +2,9 @@ import { updateTracksInDB } from '../../src/services/trackService'
 import Track from '../../src/services/db/models/track'
 import { MongoMemoryServer } from 'mongodb-memory-server'
 import * as mongoose from 'mongoose'
+import os from 'os'
 
-let mongoServer: MongoMemoryServer;
+let mongoServer: MongoMemoryServer
 
 const track1Spotify = { 
   name: 'Track 1',
@@ -25,8 +26,10 @@ const track1Spotify = {
     relatedArtist: {
       name: '',
       spotify_id: ''
-    }
-  }
+    },
+    artists: []
+  },
+  artists: []
 }
 const track1DB = {
   album: {
@@ -117,27 +120,29 @@ const track2Spotify = {
     relatedArtist: {
       name: '',
       spotify_id: ''
-    }
-  }
+    },
+    artists: []
+  },
+  artists: []
 }
 
 describe('update tracks in DB', () => {
   describe('updateTracksInDB', () => {
     beforeAll(async () => {
-      mongoServer = await MongoMemoryServer.create();
-      const uri = mongoServer.getUri();
-      await mongoose.connect(uri, { runtimeAdapters: { os: require('os') } });
-    });
+      mongoServer = await MongoMemoryServer.create()
+      const uri = mongoServer.getUri()
+      await mongoose.connect(uri, { runtimeAdapters: { os: os } })
+    })
     beforeEach(async () => {
-      await Track.deleteMany({}).exec();
+      await Track.deleteMany({}).exec()
     })
     afterAll(async () => {
-      await mongoose.disconnect();
-      await mongoServer.stop();
-    });
+      await mongoose.disconnect()
+      await mongoServer.stop()
+    })
     it('should return empty array when no tracks', async () => {
       const addedTracks = await updateTracksInDB([], false)
-      expect(Array.isArray(addedTracks)).toBe(true);
+      expect(Array.isArray(addedTracks)).toBe(true)
       expect(addedTracks.length).toBe(0)
     })
     it('should add new track when no tracks in db', async () => {

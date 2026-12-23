@@ -2,5 +2,12 @@
     "compilerOptions": {
         "esModuleInterop": true,
         "types": ["jest", "node"],
+        "target": "ES2022",
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+    },
+    "ts-node": {
+        "esm": true,
+        "experimentalSpecifierResolution": "node"
     }
 }

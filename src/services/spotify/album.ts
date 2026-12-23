@@ -1,8 +1,8 @@
-import { RequestParamError } from '../../errors';
-import { SPOTIFY_LIMIT } from '../../utils/constants';
-import { call_spotify } from './common';
+import { RequestParamError } from '../../errors'
+import { SPOTIFY_LIMIT } from '../../utils/constants'
+import { call_spotify } from './common'
 
-export const get_albums_by_artist = async (artistId: string, limit: number, offset: number): Promise<any> => {
+export const get_albums_by_artist = async (artistId: string, limit: number, offset: number) => {
   if (artistId === '') {
     throw new RequestParamError("Get Artist's Albums", "artistId", artistId)
   }
@@ -17,12 +17,12 @@ export const get_albums_by_artist = async (artistId: string, limit: number, offs
     path: `/v1/artists/${artistId}/albums?limit=${limit}&offset=${offset}`,
     method: 'GET',
     headers: {
-        Authorization: 'Bearer ' + process.env.ACCESS_TOKEN
+      Authorization: 'Bearer ' + process.env.ACCESS_TOKEN
     },
     json: true
   }
   try {
-    return await call_spotify(options, undefined);
+    return await call_spotify(options, undefined)
   } catch (error) {
     console.error(error)
     throw error

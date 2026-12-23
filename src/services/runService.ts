@@ -4,6 +4,7 @@ import { getRecentTracks } from '../controllers/trackController'
 import { removeTracksFromDB, removeTracksFromPlaylist, updateTracksInDB } from './trackService'
 import { create_playlist } from "./spotify/playlist"
 import { AlbumsTracksError, ArtistPlaylistTracksError, ArtistsAlbumsError, CreatePlaylistError, GetPlaylistsError, PlaylistTrackError, PlaylistTracksError } from '../errors'
+import { SpotifyAlbum, SpotifyTrack } from '../utils/typeUtils'
 
 export const runForLatestTracks = async (watchlist: boolean) => {  
   let playlistId, playlistState
@@ -19,7 +20,7 @@ export const runForLatestTracks = async (watchlist: boolean) => {
   if (playlistId === undefined || playlistId === null) {
     let playlistResponse
     try {
-      playlistResponse = await create_playlist(undefined);
+      playlistResponse = await create_playlist(undefined)
     } catch (error) {
       if (error instanceof CreatePlaylistError) {
         return {
@@ -47,7 +48,7 @@ export const runForLatestTracks = async (watchlist: boolean) => {
     playlistState = "created"
   }
 
-  let removedTracks = await removeTracksFromDB(watchlist)
+  const removedTracks = await removeTracksFromDB(watchlist)
 
   if (removedTracks.length > 0) {
     try {
@@ -68,9 +69,9 @@ export const runForLatestTracks = async (watchlist: boolean) => {
     }
   }
 
-  let recentAlbums: any[] = []
+  let recentAlbums: SpotifyAlbum[] = []
   try {
-    recentAlbums = await getRecentAlbums(watchlist);
+    recentAlbums = await getRecentAlbums(watchlist)
   } catch (error) {
     console.error(error)
     if (error instanceof ArtistsAlbumsError) {
@@ -100,7 +101,7 @@ export const runForLatestTracks = async (watchlist: boolean) => {
     }
   }
 
-  let recentTracks: any[] = []
+  let recentTracks: SpotifyTrack[] = []
   try {
     recentTracks = await getRecentTracks(recentAlbums)
   } catch (error) {
@@ -132,7 +133,7 @@ export const runForLatestTracks = async (watchlist: boolean) => {
     }
   }
 
-  let addedTracks = await updateTracksInDB(recentTracks, watchlist)
+  const addedTracks = await updateTracksInDB(recentTracks, watchlist)
   if (addedTracks.length === 0) {
     return {
       title: "Completed!",

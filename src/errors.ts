@@ -1,6 +1,8 @@
+import { ArtistModel, SpotifyAlbum, TrackModel } from "./utils/typeUtils"
+
 export class ArtistsAlbumsError extends Error {
-  error: any
-  constructor(artist: any, error: any) {
+  error: unknown
+  constructor(artist: ArtistModel, error: unknown) {
     super(`Albums by artist call errored at artist: ${artist.name}`)
     this.error = error
     this.name = 'ArtistsAlbumsError'
@@ -9,9 +11,9 @@ export class ArtistsAlbumsError extends Error {
 }
 
 export class AlbumsTracksError extends Error {
-  error: any
-  constructor(album: any, error: any) {
-    super(`Tracks by album call errored at album: ${album.name} of artist: ${album.artist.name}`)
+  error: unknown
+  constructor(album: SpotifyAlbum, error: unknown) {
+    super(`Tracks by album call errored at album: ${album.name} of artist: ${album.artist!.name}`)
     this.error = error
     this.name = 'AlbumsTracksError'
     Object.setPrototypeOf(this, AlbumsTracksError.prototype)
@@ -19,8 +21,8 @@ export class AlbumsTracksError extends Error {
 }
 
 export class GetPlaylistsError extends Error {
-  error: any
-  constructor(error: any) {
+  error: unknown
+  constructor(error: unknown) {
     super('Get playlists call errored')
     this.error = error
     this.name = 'GetPlaylistsError'
@@ -29,8 +31,8 @@ export class GetPlaylistsError extends Error {
 }
 
 export class PlaylistTrackError extends Error {
-  error: any
-  constructor(track: any, error: any) {
+  error: unknown
+  constructor(track: TrackModel, error: unknown) {
     super(`Playlist call errored adding track: ${track.name} of artist: ${track.album.artist.name}`)
     this.error = error
     this.name = 'PlaylistTrackError'
@@ -39,8 +41,8 @@ export class PlaylistTrackError extends Error {
 }
 
 export class PlaylistTracksError extends Error {
-  error: any
-  constructor(action: string, error: any) {
+  error: unknown
+  constructor(action: string, error: unknown) {
     super(`Playlist call errored ${action} tracks`)
     this.error = error
     this.name = 'PlaylistTracksError'
@@ -49,9 +51,9 @@ export class PlaylistTracksError extends Error {
 }
 
 export class ArtistPlaylistTracksError extends Error {
-  error: any
-  constructor(artist: any, error: any) {
-    super(`${artist.name} playlist call errored adding tracks`)
+  error: unknown
+  constructor(artist: string, error: unknown) {
+    super(`${artist} playlist call errored adding tracks`)
     this.error = error
     this.name = 'ArtistPlaylistTracksError'
     Object.setPrototypeOf(this, ArtistPlaylistTracksError.prototype)
@@ -99,8 +101,8 @@ export class Response429Error extends Error {
 }
 
 export class CreatePlaylistError extends Error {
-  error: any
-  constructor(playlistName: string, error: any) {
+  error: unknown
+  constructor(playlistName: string, error: unknown) {
     super(`Error creating playlist with name: ${playlistName}`)
     this.error = error
     this.name = 'CreatePlaylistError'

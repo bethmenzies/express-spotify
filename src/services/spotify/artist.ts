@@ -1,8 +1,8 @@
-import { call_spotify } from './common';
+import { call_spotify } from './common'
 
 export const get_spotify_id_for_artist = async (artistName: string) => {
-  let path = `/v1/search?q=${artistName}&type=artist`;
-  let escapedPath = encodeURI(path);
+  const path = `/v1/search?q=${artistName}&type=artist`
+  const escapedPath = encodeURI(path)
   
   const options = {
     hostname: 'api.spotify.com',
@@ -12,7 +12,7 @@ export const get_spotify_id_for_artist = async (artistName: string) => {
       Authorization: 'Bearer ' + process.env.ACCESS_TOKEN
     },
     json: true
-  };
+  }
 
-  return await call_spotify(options, undefined);
+  return await call_spotify(options, undefined)
 }
