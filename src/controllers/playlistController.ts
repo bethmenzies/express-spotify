@@ -2,7 +2,7 @@ import { SPOTIFY_LIMIT, SPOTIFY_URI_LIMIT } from '../utils/constants'
 import { chunkArray } from '../utils/arrayUtils'
 import { call_add_tracks_to_playlist, get_playlists } from '../services/spotify/playlist'
 import { ArtistPlaylistTracksError, GetPlaylistsError, PlaylistTrackError, PlaylistTracksError } from '../errors'
-import { SpotifyPlaylist, TrackModel } from "../utils/typeUtils"
+import { SpotifyPlaylist, TrackModel, SpotifyTrack } from "../utils/typeUtils"
 
 export const getAllPlaylists = async (): Promise<SpotifyPlaylist[]> => {
   const playlists: SpotifyPlaylist[] = []
@@ -43,6 +43,23 @@ export const addTracksOneByOneToPlaylist = async (playlistId: string, tracks: Tr
       console.error(error)
       throw new PlaylistTrackError(track, error)
     }
+  }
+}
+
+export const addAllAPITracksToPlaylist = async (playlistId: string, tracks: SpotifyTrack[]) => {
+  const trackUris = tracks.map(track => track.uri)
+  const urisWithLimit = chunkArray(trackUris, SPOTIFY_URI_LIMIT)
+
+  try {
+    for (const uris of urisWithLimit) {
+      const result = await call_add_tracks_to_playlist(playlistId, uris, undefined)
+      if (result.error) {
+        return result
+      }
+    }
+  } catch (error) {
+    console.error(error)
+    throw new PlaylistTracksError("adding", error)
   }
 }
 

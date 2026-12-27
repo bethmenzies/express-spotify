@@ -1,11 +1,11 @@
-import { addAllTracksToPlaylist } from "./playlistController"
+import { addAllAPITracksToPlaylist, addAllTracksToPlaylist } from "./playlistController"
 import asyncHandler from "express-async-handler"
 import { getArtistAndRelatedAlbums } from './albumController'
 import { artistTracksByAlbum } from './trackController'
 import { runForLatestTracks } from "../services/runService"
 import { create_playlist } from "../services/spotify/playlist"
 import { AlbumsTracksError, ArtistsAlbumsError, CreatePlaylistError, PlaylistTracksError } from "../errors"
-import { Artist, SpotifyAlbum, SpotifyTrack } from "../utils/typeUtils"
+import { ArtistModel, SpotifyAlbum, SpotifyTrack } from "../utils/typeUtils"
 
 export const run = asyncHandler(async (req, res) => {
   const watchlist = req.query.watchlist
@@ -20,7 +20,7 @@ export const run = asyncHandler(async (req, res) => {
   return
 })
 
-export const runForArtist = async (artist: Artist) => {
+export const runForArtist = async (artist: ArtistModel) => {
   let artistsAlbums: SpotifyAlbum[] = []
   try {
     artistsAlbums = await getArtistAndRelatedAlbums(artist)
@@ -98,7 +98,7 @@ export const runForArtist = async (artist: Artist) => {
 
   const playlistId = playlistResponse.id
   try {
-    await addAllTracksToPlaylist(playlistId, artistsTracks)
+    await addAllAPITracksToPlaylist(playlistId, artistsTracks)
   } catch (error) {
     console.error(error)
     if (error instanceof PlaylistTracksError) {
