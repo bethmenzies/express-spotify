@@ -1,9 +1,8 @@
-import Track from "../services/db/models/track"
 import asyncHandler from "express-async-handler"
 import { get_tracks_by_album } from '../services/spotify/track'
 import { removeTracksFromPlaylist } from "../services/trackService"
 import { increasePriority, decreasePriority, SPOTIFY_LIMIT } from "../utils/constants"
-import { findTrackById, getAllTracks, getNumberOfTracksInDB, getNumberOfTracksToInclude } from "../services/db/tracks"
+import { findTrackById, findTrackByIdAndUpdate, getAllTracks, getNumberOfTracksInDB, getNumberOfTracksToInclude } from "../services/db/tracks"
 import { AlbumsTracksError, PlaylistTracksError } from "../errors"
 import { SpotifyAlbum, SpotifyArtist, SpotifyTrack } from "../utils/typeUtils"
 
@@ -134,7 +133,8 @@ export const track_list = asyncHandler(async (req, res) => {
 
 export const track_delete_get = asyncHandler(async (req, res) => {
   const watchlist = req.query.watchlist
-  const track = await Track.findById(req.params.id).exec()
+  const id = req.params.id as string
+  const track = await findTrackById(id)
 
   if (track === null) {
     res.redirect("/tracks?watchlist=" + watchlist)
@@ -159,7 +159,7 @@ export const track_delete_post = asyncHandler(async (req, res) => {
   if (playlistId) {
     try {
       await removeTracksFromPlaylist([track!], playlistId)
-      await Track.findByIdAndUpdate(req.body.trackid, { to_include: false, playlist_position: -1 }).exec()
+      await findTrackByIdAndUpdate(req.body.trackid, { to_include: false, playlist_position: -1 })
       res.redirect("/tracks?watchlist=" + watchlist)
     } catch (error) {
       if (error instanceof PlaylistTracksError) {
@@ -173,7 +173,7 @@ export const track_delete_post = asyncHandler(async (req, res) => {
       }
     }
   } else {
-    await Track.findByIdAndUpdate(req.body.trackid, { to_include: false, playlist_position: -1 }).exec()
+    await findTrackByIdAndUpdate(req.body.trackid, { to_include: false, playlist_position: -1 })
     res.redirect("/tracks?watchlist=" + watchlist)
   }
 })

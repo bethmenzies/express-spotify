@@ -34,9 +34,9 @@ export const create_playlist_from_db = asyncHandler(async (req, res) => {
     if (error instanceof PlaylistTracksError) {
       res.render("error", {
         title: "Error!",
-        error: "Something went wrong when adding tracks to the playlist. Try again - or wait some time and try later.",
-        errorStatus: error.error.body.error.status,
-        errorMessage: error.error.body.error.message,
+        message: "Something went wrong when adding tracks to the playlist.",
+        error: error.error,
+        resolution: "Try again - or wait some time and try later."
       })
     }
   }

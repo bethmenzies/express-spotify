@@ -1,14 +1,12 @@
-import Artist from "../services/db/models/artist"
-import Track from "../services/db/models/track"
 import asyncHandler from "express-async-handler"
 import { body, validationResult } from "express-validator"
 import { addAllTracksToPlaylist } from"./playlistController"
 import { runForArtist } from "./runController"
 import { get_spotify_id_for_artist } from '../services/spotify/artist'
 import { removeTracksFromPlaylist } from "../services/trackService"
-import { doesArtistExist, findArtistById } from "../services/db/artists"
+import { doesArtistExist, findArtistById, findArtistByIdAndUpdate, findArtistByIdAndDelete, findArtistsByWatchlist, getNumberOfArtistsInWatchlist, updateArtistWithNewInformation, saveNewArtist } from "../services/db/artists"
 import { PlaylistTracksError } from "../errors"
-import { getAllTracksForArtist, getAllTracksToIncludeForArtist } from "../services/db/tracks"
+import { deleteTracksByArtist, getAllTracksForArtist, getAllTracksToIncludeForArtist, updateTracks } from "../services/db/tracks"
 import { SpotifyArtist } from "../utils/typeUtils"
 
 export const run_for_artist = asyncHandler(async (req, res) => {
@@ -30,7 +28,8 @@ export const run_for_artist = asyncHandler(async (req, res) => {
 
 export const artist_delete_get = asyncHandler(async (req, res) => {
   const watchlist = req.query.watchlist
-  const artist = await Artist.findById(req.params.id).exec()
+  const id = req.params.id as string
+  const artist = await findArtistById(id)
 
   if (artist === null) {
     res.redirect("/artists?watchlist=" + watchlist)
@@ -45,7 +44,8 @@ export const artist_delete_get = asyncHandler(async (req, res) => {
 
 export const artist_swap_playlist_get = asyncHandler(async (req, res) => {
   const watchlist = req.query.watchlist
-  const artist = await Artist.findById(req.params.id).exec()
+  const id = req.params.id as string
+  const artist = await findArtistById(id)
 
   if (artist === null) {
     res.redirect("/artists?watchlist=" + watchlist)
@@ -61,7 +61,7 @@ export const artist_swap_playlist_get = asyncHandler(async (req, res) => {
 export const artist_swap_playlist_post = asyncHandler(async (req, res) => {
   const current_watchlist = req.query.watchlist === 'true'
   const swapped_watchlist = !current_watchlist
-  const artist = await Artist.findById(req.body.artistid).exec()
+  const artist = await findArtistById(req.body.artistid)
   const allTracksToInclude = await getAllTracksToIncludeForArtist(artist!.name)
   let current_playlistId
   let swapped_playlistId
@@ -103,8 +103,8 @@ export const artist_swap_playlist_post = asyncHandler(async (req, res) => {
       }
     }
 
-    await Artist.findByIdAndUpdate(req.body.artistid, {watchlist: swapped_watchlist}).exec()
-    await Track.updateMany({ 'album.artist.name': artist!.name },{ $set:{ watchlist: swapped_watchlist } }).exec()
+    await findArtistByIdAndUpdate(req.body.artistid, { watchlist: swapped_watchlist })
+    await updateTracks({ 'album.artist.name': artist!.name }, { $set:{ watchlist: swapped_watchlist } })
     res.redirect("/artists?watchlist=" + current_watchlist)
   }
 })
@@ -112,7 +112,7 @@ export const artist_swap_playlist_post = asyncHandler(async (req, res) => {
 export const artist_delete_post = asyncHandler(async (req, res) => {
   // TODO: delete only for the deleting artist
   const watchlist = req.query.watchlist
-  const artist = await Artist.findById(req.body.artistid).exec()
+  const artist = await findArtistById(req.body.artistid)
   const tracks = await getAllTracksForArtist(artist!.name)
   let playlistId
   if (watchlist === 'true') {
@@ -124,8 +124,8 @@ export const artist_delete_post = asyncHandler(async (req, res) => {
   if (playlistId) {
     try {
       await removeTracksFromPlaylist(tracks, playlistId)
-      await Artist.findByIdAndDelete(req.body.artistid).exec()
-      await Track.deleteMany({ 'album.artist.name': artist!.name }).exec()
+      await findArtistByIdAndDelete(req.body.artistid)
+      await deleteTracksByArtist(artist!.name)
       res.redirect("/artists?watchlist=" + watchlist)
     } catch (error) {
       if (error instanceof PlaylistTracksError) {
@@ -139,8 +139,8 @@ export const artist_delete_post = asyncHandler(async (req, res) => {
       return
     }
   } else {
-    await Artist.findByIdAndDelete(req.body.artistid).exec()
-    await Track.deleteMany({ 'album.artist.name': artist!.name }).exec()
+    await findArtistByIdAndDelete(req.body.artistid)
+    await deleteTracksByArtist(artist!.name)
     res.redirect("/artists?watchlist=" + watchlist)
   }
 })
@@ -158,25 +158,25 @@ export const artist_edit_post = [
 
   asyncHandler(async(req, res) => {
     const watchlist = req.query.watchlist
+    const id = req.params.id as string
     const errors = validationResult(req)
  
     const relatedArtistsObjectArray = []
     const relatedArtists = req.body.names
     const relatedArtistsArray = relatedArtists.split(', ')
-    for (let i = 0; i < relatedArtistsArray.length; i++) {
-      const relatedArtistName = relatedArtistsArray[i]
-      const relatedArtistSpotifyIdBody = await get_spotify_id_for_artist(relatedArtistName)
+    for (const relatedArtist of relatedArtistsArray) {
+      const relatedArtistSpotifyIdBody = await get_spotify_id_for_artist(relatedArtist)
       if (relatedArtistSpotifyIdBody.artists.items.length === 0) {
         res.render("error", {
           title: "Error!",
-          error: `No results for ${relatedArtistName} in Spotify`,
+          error: `No results for ${relatedArtist} in Spotify`,
           errorStatus: relatedArtistSpotifyIdBody.error.error.status,
           errorMessage: relatedArtistSpotifyIdBody.error.error.message,
         })
       }
-      const relatedArtistSpotifyId = relatedArtistSpotifyIdBody.artists.items.find((itemArtist: SpotifyArtist) => relatedArtistName.toLowerCase() === itemArtist.name.toLowerCase()).id
+      const relatedArtistSpotifyId = relatedArtistSpotifyIdBody.artists.items.find((itemArtist: SpotifyArtist) => relatedArtist.toLowerCase() === itemArtist.name.toLowerCase()).id
       
-      relatedArtistsObjectArray.push({name: relatedArtistName, spotify_id: relatedArtistSpotifyId})
+      relatedArtistsObjectArray.push({name: relatedArtist, spotify_id: relatedArtistSpotifyId})
     }
 
     if (!errors.isEmpty()) {
@@ -186,7 +186,7 @@ export const artist_edit_post = [
       })
       return
     } else {
-      await Artist.findByIdAndUpdate(req.params.id, { related_artists: relatedArtistsObjectArray }).exec()
+      await findArtistByIdAndUpdate(id, { related_artists: relatedArtistsObjectArray })
       res.redirect("/artists?watchlist=" + watchlist)
     }
   })
@@ -231,34 +231,25 @@ export const artist_add_post = [
     const relatedArtists = req.body.related
     if (relatedArtists != '') {
       const relatedArtistsArray = relatedArtists.split(', ')
-      for (let i = 0; i < relatedArtistsArray.length; i++) {
-        const relatedArtistName = relatedArtistsArray[i]
-        const relatedArtistSpotifyIdBody = await get_spotify_id_for_artist(relatedArtistName)
+      for (const relatedArtist of relatedArtistsArray) {
+        const relatedArtistSpotifyIdBody = await get_spotify_id_for_artist(relatedArtist)
         if (relatedArtistSpotifyIdBody.artists.items.length === 0) {
           res.render("error", {
             title: "Error!",
-            error: `No results for ${relatedArtistName} in Spotify`,
+            error: `No results for ${relatedArtist} in Spotify`,
             errorStatus: relatedArtistSpotifyIdBody.error.status,
             errorMessage: artistSpotifyIdBody.error.message,
           })
         }
-        const relatedArtistSpotifyId = relatedArtistSpotifyIdBody.artists.items.find((itemArtist: SpotifyArtist) => relatedArtistName.toLowerCase() === itemArtist.name.toLowerCase()).id
+        const relatedArtistSpotifyId = relatedArtistSpotifyIdBody.artists.items.find((itemArtist: SpotifyArtist) => relatedArtist.toLowerCase() === itemArtist.name.toLowerCase()).id
         
-        relatedArtistsObjectArray.push({name: relatedArtistName, spotify_id: relatedArtistSpotifyId})
+        relatedArtistsObjectArray.push({name: relatedArtist, spotify_id: relatedArtistSpotifyId})
       }
     }
-    
-    const new_artist = new Artist({
-      name: req.body.name,
-      spotify_id: artistSpotifyId,
-      related_artists: relatedArtistsObjectArray,
-      watchlist: watchlist
-    })
 
     if (!errors.isEmpty()) {
       res.render("artist_form", {
         title: "Create Artist",
-        artist: new_artist,
         errors: errors.array(),
         watchlist: watchlist
       })
@@ -268,7 +259,7 @@ export const artist_add_post = [
       if (artistExists) {
         res.redirect("/artists?watchlist=" + watchlist)
       } else {
-        await new_artist.save()
+        await saveNewArtist(req.body.name, artistSpotifyId, relatedArtistsObjectArray, watchlistBool)
         res.redirect("/artists?watchlist=" + watchlist)
       }
     }
@@ -283,11 +274,9 @@ export const artist_list = asyncHandler(async (req, res) => {
   } else {
     watchlistBool = false
   }
-  const numArtists = await Artist.countDocuments({ watchlist: watchlistBool }).exec()
+  const numArtists = await getNumberOfArtistsInWatchlist(watchlistBool)
 
-  const allArtists = await Artist.find({ watchlist: watchlistBool })
-    .sort({ name: 1 })
-    .exec()
+  const allArtists = await findArtistsByWatchlist(watchlistBool)
 
   res.render("artists", { 
     title: "Artists",
@@ -298,10 +287,9 @@ export const artist_list = asyncHandler(async (req, res) => {
 })
 
 export const get_spotify_ids = async (watchlist: boolean) => {
-  const allArtists = await Artist.find({ watchlist: watchlist }, "name spotify_id").sort({ name: 1 }).exec()
+  const allArtists = await findArtistsByWatchlist(watchlist)
 
-  for (let i = 0; i < allArtists.length; i++) {
-    const artist = allArtists[i]
+  for (const artist of allArtists) {
     if (artist.spotify_id === null || artist.spotify_id == "" || artist.spotify_id === undefined) {
       const body = await get_spotify_id_for_artist(artist.name)
       if (body.artists.items.length === 0) {
@@ -309,13 +297,7 @@ export const get_spotify_ids = async (watchlist: boolean) => {
         continue
       }
       const spotifyId = body.artists.items.find((itemArtist: SpotifyArtist) => artist.name.toLowerCase() === itemArtist.name.toLowerCase()).id
-      const new_artist = new Artist({
-        name: artist.name,
-        spotify_id: spotifyId,
-        watchlist: watchlist,
-        _id: artist.id
-      })
-      await Artist.findByIdAndUpdate(artist.id, new_artist, {}).exec()
+      await updateArtistWithNewInformation(artist.name, spotifyId, watchlist, artist.id)
     }
   }
 }

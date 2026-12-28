@@ -129,9 +129,10 @@ export const runForArtist = async (artist: ArtistModel) => {
       return {
         title: "Error!",
         artistName: artist.name,
-        error: "Something went wrong when adding tracks to playlist. Try again.",
-        errorStatus: error.error.body.error.status,
-        errorMessage: error.error.body.error.message
+        error: error.error,
+        message: "Something went wrong when adding tracks to playlist.",
+        resolution: "Try again."
+
       }
     }
   }
@@ -139,8 +140,6 @@ export const runForArtist = async (artist: ArtistModel) => {
   return {
     title: "Created!",
     artistName: artist.name,
-    error: null,
-    errorStatus: null,
-    errorMessage: null
+    error: null
   }
 }

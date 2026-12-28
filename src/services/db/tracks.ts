@@ -1,6 +1,6 @@
 import * as mongoose from 'mongoose'
 import Track from './models/track'
-import { TrackModel, SpotifyTrack } from '../../utils/typeUtils'
+import type { TrackFields, TrackModel, SpotifyTrack } from '../../utils/typeUtils'
 
 export const findTracksLteDate = async (date: string, watchlist: boolean, fields: string): Promise<TrackModel[]> => {
   return await Track.find({ 'album.release_date': { $lte: date }, watchlist: watchlist }, fields).exec()
@@ -68,10 +68,22 @@ export const findTrackById = async (id: string): Promise<TrackModel | null> => {
   return await Track.findById(id).exec()
 }
 
+export const findTrackByIdAndUpdate = async (id: string, updateParams: mongoose.UpdateQuery<TrackFields>) => {
+  await Track.findByIdAndUpdate(id, updateParams).exec()
+}
+
 export const getAllTracksForArtist = async (artistName: string): Promise<TrackModel[]> => {
   return await Track.find({ 'album.artist.name': artistName }).exec()
 }
 
 export const getAllTracksToIncludeForArtist = async (artistName: string): Promise<TrackModel[]> => {
   return await Track.find({ 'album.artist.name': artistName, to_include: true }).exec()
+}
+
+export const updateTracks = async (filter: mongoose.QueryFilter<TrackFields>, update: mongoose.UpdateQuery<TrackFields>) => {
+  await Track.updateMany(filter, update).exec()
+}
+
+export const deleteTracksByArtist = async (artist: string) => {
+  await Track.deleteMany({ 'album.artist.name': artist }).exec()
 }

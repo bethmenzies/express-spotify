@@ -1,5 +1,5 @@
 import asyncHandler from "express-async-handler"
-import Track from "../services/db/models/track"
+import { updateTracks } from "../services/db/tracks"
 
 export const refresh = asyncHandler(async (req, res) => {
   const watchlist = req.query.watchlist
@@ -10,6 +10,6 @@ export const refresh = asyncHandler(async (req, res) => {
 })
 
 export const confirm = asyncHandler(async (req, res) => {
-  await Track.updateMany({"to_include": false}, {"$set":{"to_include": true}}).exec()
+  await updateTracks({ "to_include": false }, { "$set":{ "to_include": true } })
   res.redirect("/")
 })

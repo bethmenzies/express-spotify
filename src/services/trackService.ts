@@ -14,9 +14,9 @@ export const removeTracksFromDB = async (watchlist: boolean) => {
 
 export const removeTracksFromPlaylist = async (tracks: TrackModel[], playlistId: string) => {
   try {
-    const uris = set_up_tracks_for_removal(tracks)
-    for (let i = 0; i < uris.length; i++) {
-      await remove_items(playlistId, uris[i])
+    const uriObjects = set_up_tracks_for_removal(tracks)
+    for (const uris of uriObjects) {
+      await remove_items(playlistId, uris)
     }
   } catch (error) {
     console.error(error)
