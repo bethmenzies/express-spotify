@@ -3,6 +3,7 @@ import { chunkArray } from '../../utils/arrayUtils'
 import { CreatePlaylistError, RequestParamError } from '../../errors'
 import { SPOTIFY_LIMIT, SPOTIFY_URI_LIMIT } from '../../utils/constants'
 import { now } from '../../utils/dateUtils'
+import { TrackModel } from '../../utils/typeUtils'
 
 export const create_playlist = async (playlistName: string | undefined) => {
   let playlist
@@ -15,19 +16,19 @@ export const create_playlist = async (playlistName: string | undefined) => {
 
   const body = JSON.stringify({
     'name': playlist
-  });
+  })
 
   const options = {
     hostname: 'api.spotify.com',
     path: `/v1/me/playlists`,
     method: 'POST',
     headers: {
-        Authorization: 'Bearer ' + process.env.ACCESS_TOKEN
+      Authorization: 'Bearer ' + process.env.ACCESS_TOKEN
     },
     json: true
   }
   try {
-    return await call_spotify(options, body);
+    return await call_spotify(options, body)
   } catch (error) {
     throw new CreatePlaylistError(playlist, error)
   }
@@ -45,19 +46,19 @@ export const get_playlists = async (limit: number, offset: number) => {
     path: `/v1/me/playlists?limit=${limit}&offset=${offset}`,
     method: 'GET',
     headers: {
-        Authorization: 'Bearer ' + process.env.ACCESS_TOKEN
+      Authorization: 'Bearer ' + process.env.ACCESS_TOKEN
     },
     json: true
   }
   try {
-    return await call_spotify(options, undefined);
+    return await call_spotify(options, undefined)
   } catch (error) {
     console.error(error)
     throw error
   }
 }
 
-export const call_add_tracks_to_playlist = async (playlistId: string, uris: string[], playlistPosition: number | undefined): Promise<any> => {
+export const call_add_tracks_to_playlist = async (playlistId: string, uris: string[], playlistPosition: number | undefined) => {
   if (playlistId === '') {
     throw new RequestParamError('Add Items to Playlist', 'playlistId', playlistId)
   }
@@ -66,7 +67,7 @@ export const call_add_tracks_to_playlist = async (playlistId: string, uris: stri
     path: `/v1/playlists/${playlistId}/items`,
     method: 'POST',
     headers: {
-        Authorization: 'Bearer ' + process.env.ACCESS_TOKEN
+      Authorization: 'Bearer ' + process.env.ACCESS_TOKEN
     },
     json: true
   }
@@ -77,14 +78,14 @@ export const call_add_tracks_to_playlist = async (playlistId: string, uris: stri
   })
 
   try {
-    return await call_spotify(options, body);
+    return await call_spotify(options, body)
   } catch (error) {
     console.error(error)
     throw error
   }
 }
 
-export const set_up_tracks_for_removal = (tracks: any[]) => {
+export const set_up_tracks_for_removal = (tracks: TrackModel[]) => {
   if (tracks.length === 0) {
     throw new RequestParamError('Remove Playlist Items', 'items', 'is empty')
   }
@@ -105,7 +106,7 @@ export const set_up_tracks_for_removal = (tracks: any[]) => {
   return uris
 }
 
-export const remove_items = async (playlistId: string, items: any[]): Promise<any> => {
+export const remove_items = async (playlistId: string, items: { uri: string }[]) => {
   if (playlistId === '') {
     throw new RequestParamError('Remove Playlist Items', 'playlistId', playlistId)
   }
@@ -117,8 +118,8 @@ export const remove_items = async (playlistId: string, items: any[]): Promise<an
     path: `/v1/playlists/${playlistId}/items`,
     method: 'DELETE',
     headers: {
-        Authorization: 'Bearer ' + process.env.ACCESS_TOKEN,
-        "Transfer-Encoding": "chunked"
+      Authorization: 'Bearer ' + process.env.ACCESS_TOKEN,
+      "Transfer-Encoding": "chunked"
     },
     json: true
   }
@@ -127,7 +128,7 @@ export const remove_items = async (playlistId: string, items: any[]): Promise<an
   })
 
   try {
-    return await call_spotify(options, body);
+    return await call_spotify(options, body)
   } catch (error) {
     console.error(error)
     throw error

@@ -1,6 +1,6 @@
+import { CreatePlaylistError } from '../../../src/errors'
 import { create_playlist } from '../../../src/services/spotify/playlist'
 import * as callSpotify from '../../../src/services/spotify/common'
-import { RequestParamError } from '../../../src/errors'
 
 jest.mock('../../../src/services/spotify/common')
 
@@ -17,14 +17,14 @@ const options = {
   path: `/v1/me/playlists`,
   method: 'POST',
   headers: {
-      Authorization: 'Bearer undefined'
+    Authorization: 'Bearer undefined'
   },
   json: true
 }
 
 const body = JSON.stringify({
   'name': 'Latest Releases - 123'
-});
+})
 
 describe('create_playlist', () => {
   beforeEach(() => {
@@ -42,12 +42,14 @@ describe('create_playlist', () => {
     expect(mockCallSpotify).toHaveBeenCalledWith(options, body)
   })
   it('should throw error when call_spotify error', async () => {
-    mockCallSpotify.mockRejectedValueOnce(new Error)
-    expect.assertions(1)
-    try {
-      await create_playlist(undefined)
-    } catch (error) {
-      expect(error).toBeInstanceOf(Error)
-    }
+    const error = new Error('Spotify request failed')
+    mockCallSpotify.mockRejectedValueOnce(error)
+    const result = create_playlist(undefined)
+    await expect(result).rejects.toBeInstanceOf(CreatePlaylistError)
+    await expect(result).rejects.toMatchObject({
+      name: 'CreatePlaylistError',
+      message: 'Error creating playlist with name: Latest Releases - 123',
+      error
+    })
   })
 })

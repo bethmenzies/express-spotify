@@ -1,11 +1,11 @@
-import express from 'express';
-const router = express.Router();
+import express from 'express'
+const router = express.Router()
 
-import { refresh, confirm } from "../controllers/refreshController";
+import { refresh, confirm } from "../controllers/refreshController"
 
 /* GET home page. */
-router.get('/', refresh);
+router.get('/', refresh)
 
-router.get("/confirm", confirm);
+router.get("/confirm", confirm)
 
-export default router;
+export default router

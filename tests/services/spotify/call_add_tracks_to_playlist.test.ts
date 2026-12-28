@@ -1,6 +1,5 @@
 import { call_add_tracks_to_playlist } from '../../../src/services/spotify/playlist'
 import * as callSpotify from '../../../src/services/spotify/common'
-import { RequestParamError } from '../../../src/errors'
 
 jest.mock('../../../src/services/spotify/common')
 
@@ -11,7 +10,7 @@ const options = {
   path: `/v1/playlists/playlistId/items`,
   method: 'POST',
   headers: {
-      Authorization: 'Bearer undefined'
+    Authorization: 'Bearer undefined'
   },
   json: true
 }
@@ -37,23 +36,14 @@ describe('call_add_tracks_to_playlist', () => {
     expect(mockCallSpotify).toHaveBeenCalledWith(options, body)
   })
   it('should return error when no playlistId', async () => {
-    expect.assertions(3)
-    try {
-      await call_add_tracks_to_playlist('', ['uri'], 0)
-    } catch (error) {
-      expect(error).toBeInstanceOf(RequestParamError)
-      const message = error as RequestParamError
-      expect(message.message).toBe("Add Items to Playlist call cannot be made due to 'playlistId' with value: ")
-      expect(mockCallSpotify).toHaveBeenCalledTimes(0)
-    }
+    await expect(call_add_tracks_to_playlist('', ['uri'], 0)).rejects.toThrow(
+      "Add Items to Playlist call cannot be made due to 'playlistId' with value: "
+    )
+    expect(mockCallSpotify).not.toHaveBeenCalled()
   })
   it('should return error when call_spotify errored', async () => {
-    mockCallSpotify.mockRejectedValueOnce(new Error)
-    expect.assertions(1)
-    try {
-      await call_add_tracks_to_playlist('playlistId', ['uri'], 0)
-    } catch (error) {
-      expect(error).toBeInstanceOf(Error)
-    }
+    const error = new Error('Spotify request failed')
+    mockCallSpotify.mockRejectedValueOnce(error)
+    await expect(call_add_tracks_to_playlist('playlistId', ['uri'], 0)).rejects.toBe(error)
   })
 })

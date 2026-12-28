@@ -1,9 +1,9 @@
-import express from 'express';
-const router = express.Router();
+import express from 'express'
+const router = express.Router()
 
-import { run } from "../controllers/runController";
+import { run } from "../controllers/runController"
 
 // GET request for list of all Artists.
-router.get("/", run);
+router.get("/", run)
 
-export default router;
+export default router
