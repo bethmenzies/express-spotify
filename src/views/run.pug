@@ -3,46 +3,48 @@ extends layout
 block content
   h1= title
 
-  if error !== null
-    p Error: #{message}
-    p Caused by: #{error.message}
-    if resolution !== null
-      p #{resolution}
-  else if message !== null 
-    p Error: #{message}
-    if resolution !== null 
-      #{resolution}
-  else if state === "nothing"
-    p Nothing new to add. See you again soon.
-  else
-    p Playlist #{state}.
+  each playlist in playlists
+    h2= playlist.name
+    if playlist.error !== null
+      p Error: #{playlist.message}
+      p Caused by: #{playlist.error.message}
+      if playlist.resolution !== null
+        p #{playlist.resolution}
+    else if playlist.message !== null 
+      p Error: #{playlist.message}
+      if playlist.resolution !== null 
+        #{playlist.resolution}
+    else if playlist.state === "nothing"
+      p Nothing new to add. See you again soon.
+    else
+      p Playlist #{playlist.state}.
 
-  if removedTracks.length > 0
-    p The total number of tracks removed is: !{removedTracks.length}
-    table(border='1')
-      tr 
-        th Name 
-        th Artist 
-        th Album 
-      each track in removedTracks 
+    if playlist.removedTracks.length > 0
+      p The total number of tracks removed is: !{playlist.removedTracks.length}
+      table(border='1')
         tr 
-          td #[a( href=track.url ) #{track.name}]
-          td #{track.album.artist.name}
-          td #{track.album.name}
+          th Name 
+          th Artist 
+          th Album 
+        each track in playlist.removedTracks 
+          tr 
+            td #[a( href=track.url ) #{track.name}]
+            td #{track.album.artist.name}
+            td #{track.album.name}
 
-  if state === "updated" && tracks.length > 0
-    p The total number of tracks added is: !{tracks.length}
-    table(border='1')
-      tr 
-        th Name 
-        th Artist 
-        th Album
-        th Delete?
-      each track in tracks
-        tr
-          td #[a( href=track.url ) #{track.name}]
-          td #{track.album.artist.name}
-          td #{track.album.name}
-          td #[a( href='/tracks'+track.trackurl+'/delete?watchlist=' + watchlist ) Delete]
+    if playlist.state === "updated" && playlist.tracks.length > 0
+      p The total number of tracks added is: !{playlist.tracks.length}
+      table(border='1')
+        tr 
+          th Name 
+          th Artist 
+          th Album
+          th Delete?
+        each track in playlist.tracks
+          tr
+            td #[a( href=track.url ) #{track.name}]
+            td #{track.album.artist.name}
+            td #{track.album.name}
+            td #[a( href='/tracks'+track.trackurl+'/delete?watchlist=' + playlist.watchlist ) Delete]
 
-  a(href='/tracks?watchlist=' + watchlist) Review All Tracks
+    a(href='/tracks?watchlist=' + playlist.watchlist) Review All Tracks

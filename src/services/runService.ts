@@ -7,15 +7,17 @@ import { AlbumsTracksError, ArtistPlaylistTracksError, ArtistsAlbumsError, Creat
 import { SpotifyAlbum, SpotifyTrack } from '../utils/typeUtils'
 
 export const runForLatestTracks = async (watchlist: boolean) => {  
-  let playlistId, playlistState
+  let playlistId, playlistState, playlistName
 
   if (watchlist === true) {
     playlistId = process.env.WATCHLIST_PLAYLIST_ID 
     playlistState = "updated"
+    playlistName = "Watchlist Playlist"
   }
   if (watchlist === false) {
     playlistId = process.env.PLAYLIST_ID
     playlistState = "updated"
+    playlistName = "Latest Releases"
   }
   if (playlistId === undefined || playlistId === null) {
     let playlistResponse
@@ -57,6 +59,7 @@ export const runForLatestTracks = async (watchlist: boolean) => {
       if (error instanceof PlaylistTracksError) {
         return {
           title: "Error!",
+          name: playlistName,
           state: playlistState,
           message: error.message,
           error: error.error,
@@ -77,6 +80,7 @@ export const runForLatestTracks = async (watchlist: boolean) => {
     if (error instanceof ArtistsAlbumsError) {
       return {
         title: "Error!",
+        name: playlistName,
         state: playlistState,
         message: error.message,
         error: error.error,
@@ -91,6 +95,7 @@ export const runForLatestTracks = async (watchlist: boolean) => {
   if (recentAlbums.length === 0) {
     return {
       title: "Error!",
+      name: playlistName,
       state: playlistState,
       message: "No recent albums",
       error: null,
@@ -109,6 +114,7 @@ export const runForLatestTracks = async (watchlist: boolean) => {
     if (error instanceof AlbumsTracksError) {
       return {
         title: "Error!",
+        name: playlistName,
         state: playlistState,
         message: error.message,
         error: error.error,
@@ -123,6 +129,7 @@ export const runForLatestTracks = async (watchlist: boolean) => {
   if (recentTracks.length === 0) {
     return {
       title: "Error!",
+      name: playlistName,
       state: playlistState,
       message: "No recent tracks",
       error: null,
@@ -137,6 +144,7 @@ export const runForLatestTracks = async (watchlist: boolean) => {
   if (addedTracks.length === 0) {
     return {
       title: "Completed!",
+      name: playlistName,
       state: "nothing",
       message: null,
       error: null,
@@ -154,6 +162,7 @@ export const runForLatestTracks = async (watchlist: boolean) => {
     if (error instanceof PlaylistTrackError) {
       return {
         title: "Error!",
+        name: playlistName,
         state: playlistState,
         message: error.message,
         error: error.error,
@@ -172,6 +181,7 @@ export const runForLatestTracks = async (watchlist: boolean) => {
     if (error instanceof ArtistPlaylistTracksError) {
       return {
         title: "Error!",
+        name: playlistName,
         state: playlistState,
         message: error.message,
         error: error.error,
@@ -183,6 +193,7 @@ export const runForLatestTracks = async (watchlist: boolean) => {
     } else if (error instanceof GetPlaylistsError) {
       return {
         title: "Error!",
+        name: playlistName,
         state: playlistState,
         message: error.message,
         error: error.error,
@@ -196,6 +207,7 @@ export const runForLatestTracks = async (watchlist: boolean) => {
 
   return {
     title: "Completed!",
+    name: playlistName,
     state: playlistState,
     message: null,
     error: null,

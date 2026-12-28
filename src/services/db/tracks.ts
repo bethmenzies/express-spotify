@@ -15,7 +15,7 @@ export const findTrackByUri = async (uri: string, albumArtist: string, watchlist
 }
 
 export const updateTrackPlaylistPosition = async (id: mongoose.Types.ObjectId, playlistPosition: number): Promise<TrackModel | null> => {
-  return await Track.findByIdAndUpdate(id, { playlist_position: playlistPosition }, { new: true }).exec()
+  return await Track.findByIdAndUpdate(id, { playlist_position: playlistPosition }, { returnDocument: 'after' }).exec()
 }
 
 export const findAllTracksToInclude = async (watchlist: boolean, fields: string): Promise<TrackModel[]> => {
