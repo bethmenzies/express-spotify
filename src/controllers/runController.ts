@@ -1,4 +1,4 @@
-import { addAllAPITracksToPlaylist, addAllTracksToPlaylist } from "./playlistController"
+import { addAllAPITracksToPlaylist } from "./playlistController"
 import asyncHandler from "express-async-handler"
 import { getArtistAndRelatedAlbums } from './albumController'
 import { artistTracksByAlbum } from './trackController'
@@ -9,15 +9,39 @@ import { ArtistModel, SpotifyAlbum, SpotifyTrack } from "../utils/typeUtils"
 
 export const run = asyncHandler(async (req, res) => {
   const watchlist = req.query.watchlist
-  let watchlistBool: boolean
   if (watchlist === "true") {
-    watchlistBool = true
+    const toRenderWatchlist = await runForLatestTracks(true)
+    const toRender = {
+      title: toRenderWatchlist.title,
+      playlists: [
+        toRenderWatchlist
+      ]
+    }
+    res.render("run", toRender)
+    return
+  } else if (watchlist === "false") {
+    const toRenderNotWatchlist = await runForLatestTracks(false)
+    const toRender = {
+      title: toRenderNotWatchlist.title,
+      playlists: [
+        toRenderNotWatchlist
+      ]
+    }
+    res.render("run", toRender)
+    return
   } else {
-    watchlistBool = false
+    const toRenderNotWatchlist = await runForLatestTracks(false)
+    const toRenderWatchlist = await runForLatestTracks(true)  
+    const toRender = {
+      title: "",
+      playlists: [
+        toRenderNotWatchlist,
+        toRenderWatchlist
+      ]
+    }
+    res.render("run", toRender)
+    return
   }
-  const toRender = await runForLatestTracks(watchlistBool)
-  res.render("run", toRender)
-  return
 })
 
 export const runForArtist = async (artist: ArtistModel) => {
